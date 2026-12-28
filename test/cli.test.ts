@@ -37,13 +37,16 @@ async function json(args: string[], input = '') {
 }
 
 describe('CLI client', () => {
-  it('lists display and port alongside the other create options when the name is missing', async () => {
-    const { code, stderr } = await cli(['create']);
-    expect(code).toBe(2);
-    expect(stderr).toContain(
-      'Usage: comms create <name> [--user <handle>] [--display <full name>] [--port <n>] [--network] [--share-work]',
-    );
-  });
+  it.each([{ args: ['create'] }, { args: ['create', 'a', 'b'] }])(
+    'lists display and port for invalid arguments: $args',
+    async ({ args }) => {
+      const { code, stderr } = await cli(args);
+      expect(code).toBe(2);
+      expect(stderr).toContain(
+        'Usage: comms create <name> [--user <handle>] [--display <full name>] [--port <n>] [--network] [--share-work]',
+      );
+    },
+  );
 
   it('submits typed tasks with receipts, maps old requests safely and keeps owner commands out of the CLI', async () => {
     const { other, peer, client } = fixture;
